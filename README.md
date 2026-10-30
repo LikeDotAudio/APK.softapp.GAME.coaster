@@ -26,15 +26,15 @@
 
 Four screens, switched by `show(id)`:
 
-1. **Login** (`#login-screen`): you type a name, or play as `Guest`. If a save exists for that name (case-insensitive), it loads. Otherwise the starting balance comes from `STARTING_BALANCE` (one named player starts at $30,000) or `DEFAULT_BALANCE` ($4,000).
-2. **Shop** (`#shop-screen`): twelve items in five slots (`shopItems`: 3 hats, 3 shirts, 2 pants, 2 shoes, 2 accessories, $100–$1,000). Buying an item puts it in its slot and replaces whatever was there, with no refund. Shoes are drawn as a pair.
+1. **Login** (`#login-screen`): you type a name, or play as `Guest`. If a save exists for that name (case-insensitive), it loads. Otherwise you start with `DEFAULT_BALANCE` ($4,000) and a bare avatar — every player the same.
+2. **Shop** (`#shop-screen`): twelve items in five slots (`shopItems`: 3 hats, 3 shirts, 2 pants, 2 shoes, 2 accessories, $100–$1,000). Buying an item puts it in its slot and replaces whatever was there, with no refund; buying what you already wear costs nothing. Shoes are drawn as a pair.
 3. **Ride** (`#game-screen`): the track is `TRACK_LEN = 2000` units long, with a diamond every 40.
    - *Ascent*: the first `ASCENT_LEN = 800` units climb diagonally to the centre of the window. Each tap of 🏃 adds speed, and gravity pulls it back.
-   - *Lucky Face Block*: at the top the block spins 21 random faces at 100 ms each, then settles on one of five (`facePrizes`: 🤢 $10, 😱 $50, 😎 $200, 🤑 $500, 🤩 $1,000). Your avatar keeps that face.
+   - *Lucky Face Block*: at the top the block spins 21 random faces at 100 ms each, then settles on one of five — it starts each ride back at ❓ / *Spinning...* — (`facePrizes`: 🤢 $10, 😱 $50, 😎 $200, 🤑 $500, 🤩 $1,000). Your avatar keeps that face.
    - *Descent*: the rest of the track snakes down. Its amplitude and frequency grow with `complexity = max(1, outfitValue / 400)`. Each tap of 💰 earns the face's value, so the payout is *value × taps*, not a fixed prize.
 4. **Ride Over** (`#game-over-screen`): the ride's takings are added to the bank, the game saves and you return to the shop.
 
-**Persistence**: one `localStorage` key, `apk.games.coaster.save`, holds `{ player, balance, equipped }`. It is written after a purchase and at the end of a ride. `load()` accepts the save only if the name matches and the balance is a finite number. Older saves are merged into the current slots, so a slot added later is not lost. Storage errors are swallowed and the game carries on unsaved.
+**Persistence**: one `localStorage` key, `apk.games.coaster.save`, holds every player on this browser: `{ players: { <lower-cased name>: { player, balance, equipped } } }` (an old one-slot save is carried across on first read). It is written after a purchase and at the end of a ride. `load()` accepts a player's save only if the balance is a finite number. Older saves are merged into the current slots, so a slot added later is not lost. Storage errors are swallowed and the game carries on unsaved.
 
 ## 🚀 Run / build / test
 
@@ -43,7 +43,8 @@ Four screens, switched by `show(id)`:
 - **Build**: none.
 - **Tests**: none in the repo. A quick check that the inline script parses:
   `node -e 'const s=require("fs").readFileSync("index.html","utf8");new Function(s.match(/<script>([\s\S]*?)<\/script>/)[1])'`
-- **Deploying an edit**: softapps are baked into two images. After a change, run `up-stack.sh WEB.Frontend-Assets` and `up-stack.sh DATABASE.server.SQL`.
+- **Deploying an edit**: softapps are baked into the web-static image only. After a change, run `up-stack.sh WEB.Frontend-Assets` — see [Delivery](Documentation/🌍Publishing/DELIVERY.md).
+- **Wiki**: [Documentation/README.md](Documentation/README.md) — [principles](Documentation/🏛Philosophy/PRINCIPLES.md), [architecture](Documentation/🧩Manual%20and%20Artifacts/ARCHITECTURE.md), [delivery](Documentation/🌍Publishing/DELIVERY.md).
 
 ---
 
@@ -51,7 +52,8 @@ Four screens, switched by `show(id)`:
 
 The principles this file actually follows, and where it shows them:
 
-- **Tunables are data, not branches.** Starting money is a table (`STARTING_BALANCE` plus `DEFAULT_BALANCE`). Its comment records that it replaced an `if` on one name. The shop (`shopItems`) and the prizes (`facePrizes`) are arrays as well, so adding an item or a face does not touch the logic.
+- **A game carries no person.** Everyone starts on `DEFAULT_BALANCE`; the table that gave one real, named player a rich start is gone. Full list with code references: [PRINCIPLES.md](Documentation/🏛Philosophy/PRINCIPLES.md).
+- **Tunables are data, not branches.** The shop (`shopItems`) and the prizes (`facePrizes`) are arrays as well, so adding an item or a face does not touch the logic.
 - **Distrust what you read back.** `load()` checks the shape of the save, the name and `Number.isFinite(balance)` before using it, and returns `null` instead of guessing. This is a small case of *Refusal over fabrication*.
 - **Merge, don't overwrite, on upgrade.** `login()` merges `equipped` with `Object.assign` so a save from before a slot existed cannot delete that slot.
 - **Storage is optional.** Both `save()` and `load()` wrap `localStorage` in `try`/`catch`. A blocked or private browser still plays, and only loses the save.

@@ -344,6 +344,7 @@
             btn.innerText = '🏃';
             btn.style.display = 'block';
             
+            lastFrameT = null;
             loopId = requestAnimationFrame(gameLoop);
         }
 
@@ -459,11 +460,21 @@
             return closest;
         }
 
-        function gameLoop() {
+        /* TIME, NOT FRAMES. The tuning below is in 60 Hz frames (speed is px
+           per 1/60 s, gravity is per 1/60 s squared); each step scales it by
+           how many of those frames really elapsed, so a 120 Hz screen climbs
+           and drops at the same pace as a 60 Hz one. Capped at 4 frames so a
+           tab returning from the background does not jump the cart. */
+        const FRAME_MS = 1000 / 60;
+        let lastFrameT = null;
+
+        function gameLoop(now) {
+            const f = lastFrameT === null ? 1 : Math.min((now - lastFrameT) / FRAME_MS, 4);
+            lastFrameT = now;
             if (gameState === 'ASCENT') {
-                speed -= 0.1; // Gravity
+                speed -= 0.1 * f; // Gravity
                 if(speed < -2) speed = -2;
-                cartZ += speed;
+                cartZ += speed * f;
                 if(cartZ < 0) cartZ = 0; 
 
                 if(cartZ >= ASCENT_LEN) { 
@@ -472,8 +483,8 @@
                     triggerLuckyBlock();
                 }
             } else if (gameState === 'DESCENT') {
-                speed += 0.2; // Gravity accelerates you down
-                cartZ += speed;
+                speed += 0.2 * f; // Gravity accelerates you down
+                cartZ += speed * f;
 
                 if(cartZ >= TRACK_LEN) {
                     finishRide();

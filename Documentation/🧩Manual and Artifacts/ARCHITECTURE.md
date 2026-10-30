@@ -17,4 +17,4 @@ One file, `index.html`: inline CSS, four screens and one `<script>`; `show(id)` 
 | Login | `login()` | Trim name, reset outfit, load or start on `DEFAULT_BALANCE`. |
 | Shop | `renderShop()`, `buy()`, `updateShop()` | |
 | Track | `buildTrack()`, `getOutfitValue()` | `trackPath` points every 20 units; a diamond every 40. |
-| Ride | `goToRide()`, `gameLoop()`, `handleGameAction()`, `triggerLuckyBlock()`, `finishRide()` | `requestAnimationFrame` loop; states ASCENT → SPINNING → DESCENT. |
+| Ride | `goToRide()`, `gameLoop()`, `handleGameAction()`, `triggerLuckyBlock()`, `finishRide()` | `requestAnimationFrame` loop stepped by elapsed time (tuning in 60 Hz frames, capped at 4 per step); states ASCENT → SPINNING → DESCENT. |

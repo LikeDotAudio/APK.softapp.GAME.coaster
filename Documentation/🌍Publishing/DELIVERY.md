@@ -21,4 +21,3 @@ There is no public live URL: no workflow publishes this repo to a site.
 
 * No tests and no CI: the headless-Chrome check above is run by hand.
 * Pushing, bumping the parent pointers and rebuilding the web-static image are manual steps.
-* Rides are timed per animation frame (`gameLoop()`), so climb and drop run faster on a high-refresh screen.

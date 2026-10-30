@@ -191,33 +191,43 @@
         let player = "";
         let equipped = { hat: '', face: '👤', shirt: '', pants: '', shoes: '', acc: '' };
 
-        /* Who starts rich. This was an `if` on one lower-cased name inside login(),
-           which made "add a second player" an edit to a branch. Keys are compared
-           lower-cased; anyone not listed gets DEFAULT_BALANCE. */
-        const STARTING_BALANCE = { 'alex kuzub': 30000 };
+        /* Everyone starts with the same purse. There used to be a table of named
+           players who started rich -- one real person's name and balance, in
+           the source of a public repository. A game has no business carrying a
+           person; a name typed at the login screen is the only one it knows. */
         const DEFAULT_BALANCE = 4000;
 
-        /* One key holds the whole save: who you are, what you have, what you wear.
-           Written when money or kit changes, read in login(). Without it a reload
-           is a new game, which is the difference between a demo and a game. */
+        /* One key holds every player's save on this browser, keyed by lower-cased
+           name: { players: { "<name>": { player, balance, equipped } } }. It used
+           to hold ONE save, so a second player's login overwrote the first's
+           purse and kit. Written when money or kit changes, read in login(). */
         const SAVE_KEY = 'apk.games.coaster.save';
+
+        function readSaves() {
+            try {
+                const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+                if (!s || typeof s !== 'object') return { players: {} };
+                if (s.players && typeof s.players === 'object') return s;
+                // The one-slot format: carry its single save across.
+                if (s.player) return { players: { [String(s.player).toLowerCase()]: s } };
+            } catch (e) {}
+            return { players: {} };
+        }
 
         function save() {
             try {
-                localStorage.setItem(SAVE_KEY, JSON.stringify({ player, balance, equipped }));
+                const all = readSaves();
+                all.players[player.toLowerCase()] = { player, balance, equipped };
+                localStorage.setItem(SAVE_KEY, JSON.stringify(all));
             } catch (e) {}
         }
 
-        /* Returns the saved state for THIS player, or null. Keyed by name so two
-           people sharing a browser do not spend each other's money. */
+        /* Returns the saved state for THIS player, or null. */
         function load(name) {
-            try {
-                const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-                if (!s || typeof s !== 'object') return null;
-                if (String(s.player).toLowerCase() !== name.toLowerCase()) return null;
-                if (typeof s.balance !== 'number' || !Number.isFinite(s.balance)) return null;
-                return s;
-            } catch (e) { return null; }
+            const s = readSaves().players[name.toLowerCase()];
+            if (!s || typeof s !== 'object') return null;
+            if (typeof s.balance !== 'number' || !Number.isFinite(s.balance)) return null;
+            return s;
         }
         
         // Items
@@ -253,7 +263,10 @@
         }
 
         function login() {
-            player = document.getElementById('player-name').value || "Guest";
+            player = document.getElementById('player-name').value.trim() || "Guest";
+            /* A fresh outfit for every login; a saved player's kit replaces it
+               below. Without this the previous player's clothes carried over. */
+            equipped = { hat: '', face: '👤', shirt: '', pants: '', shoes: '', acc: '' };
             const saved = load(player);
             if (saved) {
                 balance = saved.balance;
@@ -261,7 +274,7 @@
                 // must not delete the slot.
                 equipped = Object.assign({}, equipped, saved.equipped || {});
             } else {
-                balance = STARTING_BALANCE[player.toLowerCase()] ?? DEFAULT_BALANCE;
+                balance = DEFAULT_BALANCE;
             }
             document.getElementById('display-name').innerText = player;
             document.getElementById('game-name').innerText = player;
@@ -283,6 +296,8 @@
         }
 
         function buy(cat, e, price) {
+            // Already wearing it: nothing to buy, nothing to charge.
+            if (equipped[cat] === e) return;
             if (balance >= price) {
                 balance -= price;
                 equipped[cat] = e;
@@ -478,6 +493,10 @@
 
         function triggerLuckyBlock() {
             const block = document.getElementById('lucky-block');
+            /* Back to the spinning prompt: the last ride's result stayed up
+               through every later spin. */
+            document.getElementById('lb-face').innerText = '❓';
+            document.getElementById('lb-text').innerText = '⏳ Spinning...';
             block.classList.add('active');
             
             let ticks = 0;

@@ -13,4 +13,4 @@ Is `GAME.coaster` deployed? Written by `.apk.scripts/smoke.py` from the module's
 
 Re-run: `python3 .apk.scripts/smoke.py PODS/POD.THIN/Softapps/GAMES/GAME.coaster`
 
-<!-- smoke:sig 5bbd05627536 since 2026-10-30 12:51 EDT -->
+<!-- smoke:sig 4fdc03893880 since 2026-10-30 12:51 EDT -->

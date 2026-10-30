@@ -1,21 +1,66 @@
 # GAME.coaster
 
-> 🎲 **Game Coaster** — Games & Interactive Simulations module for the  ecosystem.
+> 🎢 **Diamond Coaster**: name yourself, dress an emoji avatar from a twelve-item boutique, then ride a diamond-studded coaster. The value of your outfit sets how wild the track is, and a Lucky Face Block on the way down sets how much each tap earns. It is one HTML file with no build and no bus traffic.
 
 ---
 
-## 🧩 Architectural Role
-* **Family**: 
-* **Category**: 
-* **Pipeline Stage**: 
+## 🧩 Where it sits
+
+| | |
+| :-- | :-- |
+| **Group** | Softapps → `GAMES` (submodule of `APK.softapp.GAMES`) |
+| **Launcher** | `Games` → `Arcade` → *Diamond Coaster* (`display.json`) |
+| **Manifest id** | `Games_Coaster`, `kind: "web"`, `class: "artifact"`, `autostart: false` |
+| **Manifest topic** | `APK.audio/Gui/Display/Games_Coaster` (declared in `display.json`; the page itself never connects to a broker) |
+| **Remote** | https://github.com/LikeDotAudio/APK.softapp.GAME.coaster |
+
+## 📂 Files
+
+| File | What it is |
+| :-- | :-- |
+| `index.html` | The whole game: CSS, markup and script inline (about 530 lines) |
+| `display.json` | Launcher manifest. `app` = `APK:Softapps/GAMES/GAME.coaster/index.html` |
+| `README.md` | This file |
+
+## ⚙️ What it does
+
+Four screens, switched by `show(id)`:
+
+1. **Login** (`#login-screen`): you type a name, or play as `Guest`. If a save exists for that name (case-insensitive), it loads. Otherwise the starting balance comes from `STARTING_BALANCE` (one named player starts at $30,000) or `DEFAULT_BALANCE` ($4,000).
+2. **Shop** (`#shop-screen`): twelve items in five slots (`shopItems`: 3 hats, 3 shirts, 2 pants, 2 shoes, 2 accessories, $100–$1,000). Buying an item puts it in its slot and replaces whatever was there, with no refund. Shoes are drawn as a pair.
+3. **Ride** (`#game-screen`): the track is `TRACK_LEN = 2000` units long, with a diamond every 40.
+   - *Ascent*: the first `ASCENT_LEN = 800` units climb diagonally to the centre of the window. Each tap of 🏃 adds speed, and gravity pulls it back.
+   - *Lucky Face Block*: at the top the block spins 21 random faces at 100 ms each, then settles on one of five (`facePrizes`: 🤢 $10, 😱 $50, 😎 $200, 🤑 $500, 🤩 $1,000). Your avatar keeps that face.
+   - *Descent*: the rest of the track snakes down. Its amplitude and frequency grow with `complexity = max(1, outfitValue / 400)`. Each tap of 💰 earns the face's value, so the payout is *value × taps*, not a fixed prize.
+4. **Ride Over** (`#game-over-screen`): the ride's takings are added to the bank, the game saves and you return to the shop.
+
+**Persistence**: one `localStorage` key, `apk.games.coaster.save`, holds `{ player, balance, equipped }`. It is written after a purchase and at the end of a ride. `load()` accepts the save only if the name matches and the balance is a finite number. Older saves are merged into the current slots, so a slot added later is not lost. Storage errors are swallowed and the game carries on unsaved.
+
+## 🚀 Run / build / test
+
+- **Run on its own**: open `index.html` in a browser. Nothing needs installing or serving.
+- **In the OS**: Launch Pad → *Games* → *Arcade* → *Diamond Coaster*. The OS frames the `app` path in an iframe (`OS/Apps/Web/mount-web-app/mount-web-app.js`).
+- **Build**: none.
+- **Tests**: none in the repo. A quick check that the inline script parses:
+  `node -e 'const s=require("fs").readFileSync("index.html","utf8");new Function(s.match(/<script>([\s\S]*?)<\/script>/)[1])'`
+- **Deploying an edit**: softapps are baked into two images. After a change, run `up-stack.sh WEB.Frontend-Assets` and `up-stack.sh DATABASE.server.SQL`.
 
 ---
 
-## ⚙️ Repository Overview
-This repository is a modular, standalone component of the  Softapps suite. It operates as an independent Git repository integrated as a submodule under .
+## 🧭 Philosophy
+
+The principles this file actually follows, and where it shows them:
+
+- **Tunables are data, not branches.** Starting money is a table (`STARTING_BALANCE` plus `DEFAULT_BALANCE`). Its comment records that it replaced an `if` on one name. The shop (`shopItems`) and the prizes (`facePrizes`) are arrays as well, so adding an item or a face does not touch the logic.
+- **Distrust what you read back.** `load()` checks the shape of the save, the name and `Number.isFinite(balance)` before using it, and returns `null` instead of guessing. This is a small case of *Refusal over fabrication*.
+- **Merge, don't overwrite, on upgrade.** `login()` merges `equipped` with `Object.assign` so a save from before a slot existed cannot delete that slot.
+- **Storage is optional.** Both `save()` and `load()` wrap `localStorage` in `try`/`catch`. A blocked or private browser still plays, and only loses the save.
+- **One page, nothing to install, off the bus.** There are no fetches, no build and no publishing. It reaches the launcher only through `display.json` (Soft Apps law 1) and cannot touch the bench (*A frame may not write to hardware*).
+
+**Where it departs from soft-app doctrine** (`Documentation/🏛Philosophy/Soft Apps/goldenrule.md`): it has local colour variables but no two-tier tokens and no light or high-contrast theme (rules 3, 9). The track is laid out from `window.innerWidth/innerHeight` and fixed pixel offsets (`startX = 100`, cart offset `-40/-100`), not from the bounds of the game area (rule 6). It uses inline `onclick=` and `alert()`.
 
 ---
 
-## 🚀 Usage & Integration
-* **Web Portal Entry**:  / 
-* **Remote Repository**: 
+## 🗺 Plans
+
+None in this repo. Plans live in `Documentation/🛣Roadmap/roadmap.htm` of the APK.audio repo.

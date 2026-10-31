@@ -13,8 +13,18 @@ One file, `index.html`: inline CSS, four screens and one `<script>`; `show(id)` 
 
 | Piece | Where | What |
 | --- | --- | --- |
-| Save | `readSaves()`, `save()`, `load()` | One key, many players, keyed by lower-cased name; old single-save format migrated on read. |
+| Save | `migrateSave()`, `readSaves()`, `save()`, `load()` | One key, many players, keyed by lower-cased name, `v: SAVE_VERSION` (2). `migrateSave()` steps v0 (one slot) → v1 (unnumbered `players`) → v2 by number; a newer `v` returns null and `save()` leaves it alone. |
 | Login | `login()` | Trim name, reset outfit, load or start on `DEFAULT_BALANCE`. |
 | Shop | `renderShop()`, `buy()`, `updateShop()` | |
-| Track | `buildTrack()`, `getOutfitValue()` | `trackPath` points every 20 units; a diamond every 40. |
-| Ride | `goToRide()`, `gameLoop()`, `handleGameAction()`, `triggerLuckyBlock()`, `finishRide()` | `requestAnimationFrame` loop stepped by elapsed time (tuning in 60 Hz frames, capped at 4 per step); states ASCENT → SPINNING → DESCENT. |
+| Track | `buildTrack()`, `gameAreaSize()`, `outfitValue()`, `trackComplexity()` | Laid out in `#game-area`'s own box (margins 10 %, at most 100 px); `trackPath` points every 20 units; a diamond every 40. |
+| Ride | `goToRide()`, `gameLoop()`, `handleGameAction()` (`ridePayout()`), `triggerLuckyBlock()`, `finishRide()` | `requestAnimationFrame` loop stepped by elapsed time (tuning in 60 Hz frames, capped at 4 per step); states ASCENT → SPINNING → DESCENT. |
+
+## Colours
+
+Two tiers in `:root`: tier 1 is the palette (each literal once), tier 2 names what each colour is
+for (`--page-bg`, `--stage-bg`, `--money`, `--button-bg`, `--glow`, `--prize-bg`, …). Every rule and
+the script's floating-money style use tier 2 only (checked by the test).
+
+## Tests
+
+`node --test` runs `test/rules.test.js` (12 cases) against the page's own inline script in a `vm`.

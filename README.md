@@ -34,15 +34,17 @@ Four screens, switched by `show(id)`:
    - *Descent*: the rest of the track snakes down. Its amplitude and frequency grow with `complexity = max(1, outfitValue / 400)`. Each tap of 💰 earns the face's value, so the payout is *value × taps*, not a fixed prize.
 4. **Ride Over** (`#game-over-screen`): the ride's takings are added to the bank, the game saves and you return to the shop.
 
-**Persistence**: one `localStorage` key, `apk.games.coaster.save`, holds every player on this browser: `{ players: { <lower-cased name>: { player, balance, equipped } } }` (an old one-slot save is carried across on first read). It is written after a purchase and at the end of a ride. `load()` accepts a player's save only if the balance is a finite number. Older saves are merged into the current slots, so a slot added later is not lost. Storage errors are swallowed and the game carries on unsaved.
+**Persistence**: one `localStorage` key, `apk.games.coaster.save`, holds every player on this browser: `{ v: 2, players: { <lower-cased name>: { player, balance, equipped } } }`. `migrateSave()` walks the format number (v0 one-slot, v1 unnumbered multi-player, v2 now); a save from a newer version is read as none and never overwritten. It is written after a purchase and at the end of a ride. `load()` accepts a player's save only if the balance is a finite number. Older saves are merged into the current slots, so a slot added later is not lost. Storage errors are swallowed and the game carries on unsaved.
 
 ## 🚀 Run / build / test
 
 - **Run on its own**: open `index.html` in a browser. Nothing needs installing or serving.
 - **In the OS**: Launch Pad → *Games* → *Arcade* → *Diamond Coaster*. The OS frames the `app` path in an iframe (`OS/Apps/Web/mount-web-app/mount-web-app.js`).
 - **Build**: none.
-- **Tests**: none in the repo. A quick check that the inline script parses:
-  `node -e 'const s=require("fs").readFileSync("index.html","utf8");new Function(s.match(/<script>([\s\S]*?)<\/script>/)[1])'`
+- **Tests**: `node --test` in this folder (Node 18+, no dependencies). `test/rules.test.js` runs the
+  page's inline script in a `vm` (stub DOM, in-memory `localStorage`) and checks the save
+  migration and `save()`/`load()`, `outfitValue()`, `trackComplexity()`, `ridePayout()`, that the
+  CSS rules use only tier-2 tokens, and that the track is laid out from the game area.
 - **Deploying an edit**: softapps are baked into the web-static image only. After a change, run `up-stack.sh WEB.Frontend-Assets` — see [Delivery](Documentation/🌍Publishing/DELIVERY.md).
 - **Wiki**: [Documentation/README.md](Documentation/README.md) — [principles](Documentation/🏛Philosophy/PRINCIPLES.md), [architecture](Documentation/🧩Manual%20and%20Artifacts/ARCHITECTURE.md), [delivery](Documentation/🌍Publishing/DELIVERY.md).
 
@@ -59,7 +61,7 @@ The principles this file actually follows, and where it shows them:
 - **Storage is optional.** Both `save()` and `load()` wrap `localStorage` in `try`/`catch`. A blocked or private browser still plays, and only loses the save.
 - **One page, nothing to install, off the bus.** There are no fetches, no build and no publishing. It reaches the launcher only through `display.json` (Soft Apps law 1) and cannot touch the bench (*A frame may not write to hardware*).
 
-**Where it departs from soft-app doctrine** (`Documentation/🏛Philosophy/Soft Apps/goldenrule.md`): it has local colour variables but no two-tier tokens and no light or high-contrast theme (rules 3, 9). The track is laid out from `window.innerWidth/innerHeight` and fixed pixel offsets (`startX = 100`, cart offset `-40/-100`), not from the bounds of the game area (rule 6). It uses inline `onclick=` and `alert()`.
+**Where it departs from soft-app doctrine** (`Documentation/🏛Philosophy/Soft Apps/goldenrule.md`): its colours are two-tier (`:root` palette, then roles) but the palette is its own, with no light or high-contrast theme (rules 3, 9). The track is laid out from the game area's box (`gameAreaSize()`); the cart offset `-40/-100` is still fixed pixels. It uses inline `onclick=` and `alert()`.
 
 ---
 

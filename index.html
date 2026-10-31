@@ -5,24 +5,75 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diamond Emoji Coaster</title>
     <style>
+        /* COLOURS IN TWO TIERS. Tier 1 is the palette: literals, once each. Tier 2
+           is what each colour is FOR; every rule below uses tier 2 only, so a
+           theme (or the shared palette) re-points a role without touching a rule.
+           The ride's night sky, neon and gold are the game's art, and stay. */
         :root {
-            --orange: #FF8C00; 
-            --dark-orange-trans: rgba(255, 140, 0, 0.95);
-            --green: #228B22; 
+            /* tier 1 — palette */
+            --orange: #FF8C00;
+            --orange-glass: rgba(255, 140, 0, 0.95);
+            --green: #228B22;
             --gold: #FFD700;
-            --sky-blue: #87CEEB; 
-            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            --font-legacy: 'Comic Sans MS', 'Chalkboard SE', sans-serif; 
+            --gold-dark: #B8860B;
+            --gold-glow: rgba(255, 215, 0, 0.5);
+            --sky-blue: #87CEEB;
+            --red-orange: #FF4500;
+            --tomato: #FF6347;
+            --neon: #00ffff;
+            --night: #000033;
+            --violet: #4a0080;
+            --white: #FFFFFF;
+            --ink: #333333;
+            --grey: #888888;
+            --black: #000000;
+            --veil: rgba(0, 0, 0, 0.3);
+            --shade: rgba(0, 0, 0, 0.4);
+            --glass: rgba(255, 255, 255, 0.2);
+            --glass-pressed: rgba(255, 255, 255, 0.5);
+
+            /* tier 2 — roles */
+            --page-bg: var(--green);
+            --stage-bg: var(--orange);
+            --screen-bg: var(--orange-glass);
+            --text: var(--white);
+            --panel-bg: var(--veil);
+            --shadow: var(--shade);
+            --money: var(--gold);
+            --money-shadow: var(--black);
+            --field-border: var(--gold);
+            --button-bg: var(--red-orange);
+            --button-hover: var(--tomato);
+            --button-text: var(--white);
+            --button-border: var(--white);
+            --button-disabled: var(--grey);
+            --card-bg: var(--white);
+            --card-border: var(--gold);
+            --card-hover-glow: var(--gold-glow);
+            --card-ink: var(--ink);
+            --avatar-bg: var(--glass);
+            --avatar-border: var(--gold);
+            --ride-sky-top: var(--night);
+            --ride-sky-bottom: var(--violet);
+            --glow: var(--neon);
+            --tap-bg: var(--glass);
+            --tap-pressed: var(--glass-pressed);
+            --prize-bg: var(--gold);
+            --prize-border: var(--gold-dark);
+            --prize-ink: var(--ink);
+
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-legacy: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
         }
         body {
             margin: 0; overflow: hidden; font-family: var(--font-main);
-            background-color: var(--green); color: #FFFFFF;
+            background-color: var(--page-bg); color: var(--text);
             display: flex; justify-content: center; align-items: center;
             min-height: 100vh; user-select: none;
         }
         .game-container {
             position: relative; width: 100%; max-width: 1200px; height: 100vh;
-            background-color: var(--orange); box-shadow: 0 0 30px rgba(0,0,0,0.6);
+            background-color: var(--stage-bg); box-shadow: 0 0 30px var(--shadow);
             display: flex; flex-direction: column; align-items: center; border-radius: 10px;
         }
 
@@ -30,44 +81,44 @@
         .screen {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             display: none; flex-direction: column; align-items: center; justify-content: center;
-            background-color: var(--dark-orange-trans); backdrop-filter: blur(8px);
+            background-color: var(--screen-bg); backdrop-filter: blur(8px);
             z-index: 100; opacity: 0; transition: opacity 0.5s ease-in-out;
         }
         .screen.active { display: flex; opacity: 1; pointer-events: auto; }
 
         /* UI */
         .ui-panel {
-            width: 100%; padding: 15px 25px; background-color: rgba(0, 0, 0, 0.3);
+            width: 100%; padding: 15px 25px; background-color: var(--panel-bg);
             display: flex; justify-content: space-between; align-items: center;
-            box-sizing: border-box; z-index: 50; box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            box-sizing: border-box; z-index: 50; box-shadow: 0 4px 10px var(--shadow);
         }
-        .money-display { font-size: 1.5em; font-weight: bold; color: var(--gold); text-shadow: 2px 2px #000; }
+        .money-display { font-size: 1.5em; font-weight: bold; color: var(--money); text-shadow: 2px 2px var(--money-shadow); }
         .player-name-display { font-size: 1.2em; font-family: var(--font-legacy); }
         
-        input[type="text"] { font-size: 1.5em; padding: 10px; border-radius: 10px; border: 2px solid var(--gold); text-align: center; margin-bottom: 20px;}
+        input[type="text"] { font-size: 1.5em; padding: 10px; border-radius: 10px; border: 2px solid var(--field-border); text-align: center; margin-bottom: 20px;}
         
         .action-btn {
-            padding: 12px 25px; background-color: #FF4500; color: white; border: 2px solid white;
+            padding: 12px 25px; background-color: var(--button-bg); color: var(--button-text); border: 2px solid var(--button-border);
             border-radius: 8px; cursor: pointer; font-size: 1.2em; font-weight: bold;
-            transition: 0.2s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: 0.2s ease; box-shadow: 0 4px 10px var(--shadow);
         }
-        .action-btn:hover { transform: scale(1.05); background-color: #FF6347; }
-        .action-btn:disabled { background: #888; transform: none; cursor: not-allowed; }
+        .action-btn:hover { transform: scale(1.05); background-color: var(--button-hover); }
+        .action-btn:disabled { background: var(--button-disabled); transform: none; cursor: not-allowed; }
 
         /* Shop Grid */
         .shop-items { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; overflow-y: auto; padding: 20px; max-height: 50vh; }
         .item-btn {
-            font-size: 2.5em; background: white; border: 3px solid var(--gold); border-radius: 15px;
+            font-size: 2.5em; background: var(--card-bg); border: 3px solid var(--card-border); border-radius: 15px;
             padding: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center;
             transition: 0.1s; width: 100px;
         }
-        .item-btn:hover { transform: scale(1.1); box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5); }
-        .item-btn .price-tag { font-size: 0.3em; color: #333; margin-top: 5px; font-weight: bold; }
+        .item-btn:hover { transform: scale(1.1); box-shadow: 0 5px 15px var(--card-hover-glow); }
+        .item-btn .price-tag { font-size: 0.3em; color: var(--card-ink); margin-top: 5px; font-weight: bold; }
 
         /* Avatar Box */
         #avatar-box {
-            font-size: 3em; margin: 10px 0; padding: 20px; background: rgba(255, 255, 255, 0.2);
-            border-radius: 15px; border: 3px dashed var(--gold); display: flex; flex-direction: column;
+            font-size: 3em; margin: 10px 0; padding: 20px; background: var(--avatar-bg);
+            border-radius: 15px; border: 3px dashed var(--avatar-border); display: flex; flex-direction: column;
             align-items: center; min-height: 120px; width: 150px; position: relative;
         }
         .slot { position: absolute; }
@@ -81,14 +132,14 @@
         /* Game Area */
         #game-area {
             position: relative; width: 100%; height: 100%; overflow: hidden;
-            background: linear-gradient(to bottom, #000033, #4a0080);
+            background: linear-gradient(to bottom, var(--ride-sky-top), var(--ride-sky-bottom));
             z-index: 10;
         }
         
         /* Diamond Track */
         .track-diamond {
             position: absolute; font-size: 1.5em; transform: translate(-50%, -50%);
-            text-shadow: 0 0 10px #00ffff; pointer-events: none; z-index: 2;
+            text-shadow: 0 0 10px var(--glow); pointer-events: none; z-index: 2;
         }
 
         /* Magnet Cart */
@@ -97,32 +148,32 @@
             position: absolute; width: 80px; height: 100px; display: flex; flex-direction: column;
             align-items: center; justify-content: flex-end; transition: transform 0.05s linear;
         }
-        .cart-magnet { font-size: 4em; transform: rotate(180deg); margin-top: -10px; text-shadow: 0 -10px 20px #00ffff;}
+        .cart-magnet { font-size: 4em; transform: rotate(180deg); margin-top: -10px; text-shadow: 0 -10px 20px var(--glow);}
         .cart-avatar { position: absolute; top: -30px; font-size: 2em; animation: float 1s infinite alternate ease-in-out; }
 
         /* Action Button */
         #action-btn {
             position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%);
-            font-size: 4em; background: rgba(255,255,255,0.2); border: 5px solid #00ffff;
+            font-size: 4em; background: var(--tap-bg); border: 5px solid var(--glow);
             border-radius: 50%; width: 120px; height: 120px; cursor: pointer;
             display: none; z-index: 20; animation: pulse-border 0.5s infinite alternate;
-            box-shadow: 0 0 30px #00ffff;
+            box-shadow: 0 0 30px var(--glow);
         }
-        #action-btn:active { background: rgba(255,255,255,0.5); transform: translateX(-50%) scale(0.9); }
+        #action-btn:active { background: var(--tap-pressed); transform: translateX(-50%) scale(0.9); }
 
         /* Lucky Block */
         #lucky-block {
             position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%) scale(0);
-            background: var(--gold); border: 8px solid #B8860B; border-radius: 20px;
+            background: var(--prize-bg); border: 8px solid var(--prize-border); border-radius: 20px;
             padding: 30px; text-align: center; z-index: 50; transition: 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-            box-shadow: 0 0 50px var(--gold); color: #333;
+            box-shadow: 0 0 50px var(--prize-bg); color: var(--prize-ink);
         }
         #lucky-block.active { transform: translate(-50%, -50%) scale(1); }
         .spin-face { font-size: 6em; margin: 10px 0; }
 
         /* Floating Money Animation */
         @keyframes float { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
-        @keyframes pulse-border { 0% { box-shadow: 0 0 10px #00ffff; } 100% { box-shadow: 0 0 40px #00ffff; } }
+        @keyframes pulse-border { 0% { box-shadow: 0 0 10px var(--glow); } 100% { box-shadow: 0 0 40px var(--glow); } }
         @keyframes floatUpFade {
             0% { transform: translateY(0) scale(1); opacity: 1; }
             100% { transform: translateY(-150px) scale(1.5); opacity: 0; }
@@ -179,7 +230,7 @@
 
         <div id="game-over-screen" class="screen">
             <h1 style="font-size: 4em;">Ride Over! 🏁</h1>
-            <h2 style="font-size: 2em; color: var(--gold);">💵 You caught: $<span id="final-score">0</span></h2>
+            <h2 style="font-size: 2em; color: var(--money);">💵 You caught: $<span id="final-score">0</span></h2>
             <button class="action-btn" onclick="resetToShop()">Back to Shop</button>
         </div>
     </div>
@@ -188,6 +239,7 @@
         // Game State
         let balance = 0;
         let rideCash = 0;
+        let catches = 0; // money grabs this ride; rideCash = ridePayout(face, catches)
         let player = "";
         let equipped = { hat: '', face: '👤', shirt: '', pants: '', shoes: '', acc: '' };
 
@@ -198,25 +250,47 @@
         const DEFAULT_BALANCE = 4000;
 
         /* One key holds every player's save on this browser, keyed by lower-cased
-           name: { players: { "<name>": { player, balance, equipped } } }. It used
-           to hold ONE save, so a second player's login overwrote the first's
-           purse and kit. Written when money or kit changes, read in login(). */
+           name, and the object carries its format number:
+             { v: 2, players: { "<name>": { player, balance, equipped } } }
+           Written when money or kit changes, read in login().
+
+           THE FORMAT HISTORY, which migrateSave() walks by number:
+             v0  one slot, { player, balance, equipped } — a second player's
+                 login overwrote the first's purse and kit
+             v1  { players: {...} } with no `v` — the multi-player format as
+                 first written, before it carried its own number
+             v2  the same plus `v: 2` (SAVE_VERSION)
+           Only the two unnumbered formats are told apart by shape, once, on the
+           way in; everything written from now on says what it is. A save from a
+           NEWER version than this page knows is not guessed at: it reads as no
+           save and is left alone in storage. */
         const SAVE_KEY = 'apk.games.coaster.save';
+        const SAVE_VERSION = 2;
+
+        function migrateSave(raw) {
+            if (!raw || typeof raw !== 'object') return { v: SAVE_VERSION, players: {} };
+            let v = Number.isInteger(raw.v) ? raw.v
+                  : (raw.players && typeof raw.players === 'object') ? 1
+                  : raw.player ? 0 : -1;
+            if (v > SAVE_VERSION) return null;
+            let s = raw;
+            if (v === 0) { s = { players: { [String(raw.player).toLowerCase()]: raw } }; v = 1; }
+            if (v === 1) { s = { v: 2, players: s.players }; v = 2; }
+            if (v !== SAVE_VERSION || !s.players || typeof s.players !== 'object') return { v: SAVE_VERSION, players: {} };
+            return s;
+        }
 
         function readSaves() {
-            try {
-                const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
-                if (!s || typeof s !== 'object') return { players: {} };
-                if (s.players && typeof s.players === 'object') return s;
-                // The one-slot format: carry its single save across.
-                if (s.player) return { players: { [String(s.player).toLowerCase()]: s } };
-            } catch (e) {}
-            return { players: {} };
+            let raw = null;
+            try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
+            // null from migrateSave: a newer format. Play on, but never write over it.
+            return migrateSave(raw) || { v: SAVE_VERSION, players: {}, readOnly: true };
         }
 
         function save() {
             try {
                 const all = readSaves();
+                if (all.readOnly) return; // a newer page's save: do not overwrite it
                 all.players[player.toLowerCase()] = { player, balance, equipped };
                 localStorage.setItem(SAVE_KEY, JSON.stringify(all));
             } catch (e) {}
@@ -320,14 +394,23 @@
         }
 
         // Calculate Outfit Value to determine track complexity
-        function getOutfitValue() {
+        /* Pure: what an outfit is worth at shop prices (a slot holding something
+           the shop does not sell, like the face won on a ride, is worth 0). */
+        function outfitValue(kit, items) {
             let val = 0;
-            Object.keys(equipped).forEach(k => {
-                let item = shopItems.find(i => i.e === equipped[k]);
-                if(item) val += item.p;
+            Object.keys(kit).forEach(k => {
+                const item = items.find(i => i.e === kit[k]);
+                if (item) val += item.p;
             });
             return val;
         }
+        function getOutfitValue() { return outfitValue(equipped, shopItems); }
+
+        /* Pure: how wild the drop is. 1 for a plain outfit, rising 1 per $400. */
+        function trackComplexity(value) { return Math.max(1, value / 400); }
+
+        /* Pure: a ride's takings — the face's value for every catch. */
+        function ridePayout(faceValue, catches) { return faceValue * catches; }
 
         // --- RIDE LOGIC ---
         function goToRide() {
@@ -335,6 +418,7 @@
             buildTrack();
             buildCart();
             rideCash = 0;
+            catches = 0;
             cartZ = 0;
             speed = 0;
             gameState = 'ASCENT';
@@ -348,23 +432,34 @@
             loopId = requestAnimationFrame(gameLoop);
         }
 
+        function gameAreaSize() {
+            const el = document.getElementById('game-area');
+            const w = el && el.clientWidth, h = el && el.clientHeight;
+            return (w > 0 && h > 0) ? { w, h } : { w: window.innerWidth, h: window.innerHeight };
+        }
+
         function buildTrack() {
             const container = document.getElementById('track-container');
             container.innerHTML = '';
             trackPath = [];
             
-            let w = window.innerWidth;
-            let h = window.innerHeight;
-            
+            /* The game area's own box, not the window's: framed in the OS, or
+               under the max-width container, the window is not where the track
+               is drawn. Margins are a share of that box (100 px on a 1000 px
+               area, as before), so a small frame keeps the track inside it. */
+            const area = gameAreaSize();
+            let w = area.w;
+            let h = area.h;
+
             // Start bottom-left, end up at top-center
-            let startX = 100;
-            let startY = h - 100;
+            let startX = Math.min(100, w * 0.1);
+            let startY = h - Math.min(100, h * 0.1);
             let midX = w / 2;
             let midY = h * 0.3;
             
             // Track complexity based on outfit value!
             let outfitVal = getOutfitValue();
-            let complexity = Math.max(1, outfitVal / 400); // Higher value = crazier track
+            let complexity = trackComplexity(outfitVal); // Higher value = crazier track
             
             for(let i=0; i<=TRACK_LEN; i+=20) {
                 let x, y, rot = 0;
@@ -426,7 +521,8 @@
             if(gameState === 'ASCENT') {
                 speed += 4; 
             } else if (gameState === 'DESCENT') {
-                rideCash += currentFaceVal;
+                catches++;
+                rideCash = ridePayout(currentFaceVal, catches);
                 document.getElementById('game-money').innerText = rideCash;
                 spawnFloatingMoney();
             }
@@ -436,13 +532,14 @@
             const pop = document.createElement('div');
             pop.innerText = '+$' + currentFaceVal;
             pop.style.position = 'absolute';
-            pop.style.color = '#FFD700';
+            pop.style.color = 'var(--money)';
             pop.style.fontSize = '2.5em';
             pop.style.fontWeight = 'bold';
-            pop.style.textShadow = '2px 2px 5px #000';
+            pop.style.textShadow = '2px 2px 5px var(--money-shadow)';
             // Spawn randomly around the center
-            pop.style.left = (window.innerWidth / 2 + (Math.random() * 200 - 100)) + 'px';
-            pop.style.top = (window.innerHeight / 2 + (Math.random() * 100 - 50)) + 'px';
+            const area = gameAreaSize();
+            pop.style.left = (area.w / 2 + (Math.random() * 200 - 100)) + 'px';
+            pop.style.top = (area.h / 2 + (Math.random() * 100 - 50)) + 'px';
             pop.style.animation = 'floatUpFade 1s forwards';
             pop.style.pointerEvents = 'none';
             pop.style.zIndex = '100';

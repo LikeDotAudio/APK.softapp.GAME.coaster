@@ -4,7 +4,7 @@ How `GAME.coaster` is built, checked and shipped, and where it lands.
 
 ## Build and check
 
-There is no build: `index.html` and `display.json` are served as they sit in the repo. There is no CI workflow and no test suite in this repo. The check used on 2026-10-30 was a scripted headless-Chrome run (Chrome DevTools Protocol) of the page, asserting on the DOM and on page errors:
+There is no build: `index.html` and `display.json` are served as they sit in the repo. There is no CI workflow; the unit tests are `node --test` in this folder (`test/rules.test.js`). The check used on 2026-10-30 was a scripted headless-Chrome run (Chrome DevTools Protocol) of the page, asserting on the DOM and on page errors:
 
 * Ann buys a hat twice: one charge ($4,000 → $3,800); Bob logs in after her: $4,000 and no hat; Ann logs back in: $3,800 and her hat; the save holds both players;
 * after a ride left the Lucky Face text up, the next spin starts at `⏳ Spinning...`.
@@ -19,5 +19,13 @@ There is no public live URL: no workflow publishes this repo to a site.
 
 ## Not automated
 
-* No tests and no CI: the headless-Chrome check above is run by hand.
+* No CI: `node --test` and the headless-Chrome check above are run by hand.
 * Pushing, bumping the parent pointers and rebuilding the web-static image are manual steps.
+
+## Delivered from the 2026-10-30 audit
+
+GAME.coaster is a softapp tile in the APK:OS Launch Pad (Games → Arcade), served from the web-static image.
+
+- **Save carries a version** — `apk.games.coaster.save` is now `{ v: 2, players }` (`SAVE_VERSION`); `migrateSave()` in `index.html` migrates by number (v0 one-slot → v1 unnumbered multi-player → v2); only the two pre-version formats are told apart by shape, once. A save with a newer `v` reads as none and `save()` refuses to overwrite it. Covered by 6 cases in `test/rules.test.js`.
+- **Pure rules with a node test** — `migrateSave()`, `outfitValue()`, `trackComplexity()` and `ridePayout()` are pure functions in the page's script (the page stays one file); `test/rules.test.js` (`node --test`, 12 cases) runs the inline script in a `vm` with a stub DOM and in-memory `localStorage`. 12/12 pass. This replaces the manual README parse one-liner.
+- **Track laid out from the game area; colours two-tier** — `buildTrack()` and the floating-money pop measure `#game-area` (`gameAreaSize()`, window as fallback) with margins as a share of it; the stylesheet is tier 1 palette → tier 2 roles and every rule uses roles only (asserted by the test). The palette values are still the game's own (see IMPROVEMENTS).

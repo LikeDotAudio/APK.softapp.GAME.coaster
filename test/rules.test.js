@@ -101,7 +101,10 @@ test('ridePayout: face value times catches', () => {
     assert.equal(P.ridePayout(1000, 7), 7000);
 });
 
-test('rules use role tokens only (two tiers in :root)', () => {
+test('rules use role tokens only (two tiers in :root), tier 1 from the shared palette where it has the colour', () => {
+    assert.match(html, /<link rel="stylesheet" href="\/FrontEnd\/shared\/apk-palette\.css">/);
+    assert.match(html, /--orange: var\(--pal-orange, #FF8C00\)/);
+    assert.match(html, /--button-bg: var\(--accent, /);
     const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
     assert.match(css, /tier 1/);
     assert.match(css, /tier 2/);

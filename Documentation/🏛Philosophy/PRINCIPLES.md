@@ -17,5 +17,5 @@ What `index.html` holds itself to, each pointed at the code that keeps it. Ecosy
 
 ## Broken, said plainly
 
-* No alternate themes (golden rule 9) and a palette of its own; the cart's offset is fixed pixels; inline `onclick=` and `alert()`.
+* No alternate themes (golden rule 9); the art colours (field, gold, neon, sky) are its own; the cart's offset is fixed pixels; inline `onclick=` and `alert()`.
 * Saves are per browser: the same name on another machine starts over.

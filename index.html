@@ -4,14 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diamond Emoji Coaster</title>
+    <!-- The house palette (WEB.Frontend-Assets): the brand orange, the inks and
+         the accent roles the buttons use. The game's own art colours stay below. -->
+    <link rel="stylesheet" href="/FrontEnd/shared/apk-palette.css">
     <style>
-        /* COLOURS IN TWO TIERS. Tier 1 is the palette: literals, once each. Tier 2
-           is what each colour is FOR; every rule below uses tier 2 only, so a
-           theme (or the shared palette) re-points a role without touching a rule.
-           The ride's night sky, neon and gold are the game's art, and stay. */
+        /* COLOURS IN TWO TIERS. Tier 1 is the palette; tier 2 is what each colour
+           is FOR, and every rule below uses tier 2 only. Where the house palette
+           (/FrontEnd/shared/apk-palette.css) has the colour, tier 1 reads it --
+           brand orange, white, inks -- and the buttons take the house accent
+           roles; the fallback after each comma is for the page opened from disk,
+           where the shared sheet is absent. The green field, gold, neon and the
+           ride's night sky are the game's own art and stay literal here. */
         :root {
             /* tier 1 — palette */
-            --orange: #FF8C00;
+            --orange: var(--pal-orange, #FF8C00);
             --orange-glass: rgba(255, 140, 0, 0.95);
             --green: #228B22;
             --gold: #FFD700;
@@ -23,9 +29,9 @@
             --neon: #00ffff;
             --night: #000033;
             --violet: #4a0080;
-            --white: #FFFFFF;
-            --ink: #333333;
-            --grey: #888888;
+            --white: var(--pal-white, #FFFFFF);
+            --ink: var(--pal-ink-700, #333333);
+            --grey: var(--pal-ink-300, #888888);
             --black: #000000;
             --veil: rgba(0, 0, 0, 0.3);
             --shade: rgba(0, 0, 0, 0.4);
@@ -42,9 +48,9 @@
             --money: var(--gold);
             --money-shadow: var(--black);
             --field-border: var(--gold);
-            --button-bg: var(--red-orange);
-            --button-hover: var(--tomato);
-            --button-text: var(--white);
+            --button-bg: var(--accent, var(--red-orange));
+            --button-hover: var(--accent-hover, var(--tomato));
+            --button-text: var(--on-accent, var(--white));
             --button-border: var(--white);
             --button-disabled: var(--grey);
             --card-bg: var(--white);

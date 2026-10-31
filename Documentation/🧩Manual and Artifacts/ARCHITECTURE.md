@@ -23,7 +23,11 @@ One file, `index.html`: inline CSS, four screens and one `<script>`; `show(id)` 
 
 Two tiers in `:root`: tier 1 is the palette (each literal once), tier 2 names what each colour is
 for (`--page-bg`, `--stage-bg`, `--money`, `--button-bg`, `--glow`, `--prize-bg`, …). Every rule and
-the script's floating-money style use tier 2 only (checked by the test).
+the script's floating-money style use tier 2 only (checked by the test). The page links the house
+palette `/FrontEnd/shared/apk-palette.css` (WEB.Frontend-Assets): tier 1 reads `--pal-orange`,
+`--pal-white`, `--pal-ink-700`, `--pal-ink-300`, and the buttons read `--accent`, `--accent-hover`,
+`--on-accent`, each with the old literal as the fallback for a page opened from disk. The green
+field, gold, neon and the ride's night sky are the game's art and stay local.
 
 ## Tests
 

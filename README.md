@@ -61,7 +61,7 @@ The principles this file actually follows, and where it shows them:
 - **Storage is optional.** Both `save()` and `load()` wrap `localStorage` in `try`/`catch`. A blocked or private browser still plays, and only loses the save.
 - **One page, nothing to install, off the bus.** There are no fetches, no build and no publishing. It reaches the launcher only through `display.json` (Soft Apps law 1) and cannot touch the bench (*A frame may not write to hardware*).
 
-**Where it departs from soft-app doctrine** (`Documentation/🏛Philosophy/Soft Apps/goldenrule.md`): its colours are two-tier (`:root` palette, then roles) but the palette is its own, with no light or high-contrast theme (rules 3, 9). The track is laid out from the game area's box (`gameAreaSize()`); the cart offset `-40/-100` is still fixed pixels. It uses inline `onclick=` and `alert()`.
+**Where it departs from soft-app doctrine** (`Documentation/🏛Philosophy/Soft Apps/goldenrule.md`): its colours are two-tier (`:root` palette, then roles); tier 1 reads the house palette (`/FrontEnd/shared/apk-palette.css`) for the brand orange, white and inks and the buttons take the house accent roles, while the green field, gold, neon and night sky are the game's own art. There is no light or high-contrast theme (rule 9). The track is laid out from the game area's box (`gameAreaSize()`); the cart offset `-40/-100` is still fixed pixels. It uses inline `onclick=` and `alert()`.
 
 ---
 

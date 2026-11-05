@@ -241,7 +241,24 @@
         </div>
     </div>
 
+    <!-- THE ONE SOFTAPP CLIENT (vendored): the ? help panel (F1) and the
+         what-happened / why / do-this card when the save cannot be kept. -->
+    <script src="vendor/apk-contracts/apk-contracts.global.js"></script>
+    <script src="vendor/apk-softapp/apk-softapp.js"></script>
     <script>
+        const SDK = window.APKSoftapp;
+        /* Say a save problem once a session, not on every purchase. */
+        const warned = {};
+        function warnOnce(code, opts) {
+            if (warned[code] || !SDK || !SDK.showProblem) return;
+            warned[code] = true;
+            SDK.showProblem(code, Object.assign({ subject: 'Diamond Coaster' }, opts));
+        }
+        /* Text from a save (it may be hand-edited) goes into the cart's HTML. */
+        function escHtml(t) {
+            return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
         // Game State
         let balance = 0;
         let rideCash = 0;
@@ -288,9 +305,17 @@
 
         function readSaves() {
             let raw = null;
-            try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) {}
+            try { raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); }
+            catch (e) {
+                warnOnce('bad_json', { detail: 'The saved players under ' + SAVE_KEY + ' could not be read (' + ((e && e.message) || e) + ').',
+                    fix: ['Every player starts again with $' + DEFAULT_BALANCE + '; the next purchase or ride replaces the broken save.'] });
+            }
             // null from migrateSave: a newer format. Play on, but never write over it.
-            return migrateSave(raw) || { v: SAVE_VERSION, players: {}, readOnly: true };
+            const s = migrateSave(raw);
+            if (!s) warnOnce('bad_input', { detail: 'The save under ' + SAVE_KEY + ' is format v' + raw.v + '; this page knows v' + SAVE_VERSION + '.',
+                fix: ['Play on: nothing you earn here is saved, so the newer save is left as it is.',
+                      'Open the newer copy of Diamond Coaster to keep playing that save.'] });
+            return s || { v: SAVE_VERSION, players: {}, readOnly: true };
         }
 
         function save() {
@@ -299,7 +324,11 @@
                 if (all.readOnly) return; // a newer page's save: do not overwrite it
                 all.players[player.toLowerCase()] = { player, balance, equipped };
                 localStorage.setItem(SAVE_KEY, JSON.stringify(all));
-            } catch (e) {}
+            } catch (e) {
+                warnOnce(e && e.name === 'QuotaExceededError' ? 'storage_full' : 'permission_denied', {
+                    detail: 'Bank and outfit for ' + player + ' were not saved (' + ((e && e.message) || e) + ').',
+                    fix: ['Play on: the game works, but the bank and outfit are lost when the page closes.'] });
+            }
         }
 
         /* Returns the saved state for THIS player, or null. */
@@ -383,7 +412,7 @@
                 equipped[cat] = e;
                 updateShop();
                 save();
-            } else alert("Not enough money!");
+            } else alert(`Not enough money! ${e} costs $${price}; the bank has $${balance}. Ride the coaster to earn more.`);
         }
 
         function updateShop() {
@@ -509,12 +538,12 @@
             const cartHtml = `
                 <div class="cart" id="ride-cart">
                     <div class="cart-avatar">
-                        <div class="slot hat-slot">${equipped.hat}</div>
-                        <div class="slot face-slot" id="ride-face">${equipped.face}</div>
-                        <div class="slot acc-slot">${equipped.acc}</div>
-                        <div class="slot shirt-slot">${equipped.shirt}</div>
-                        <div class="slot pants-slot">${equipped.pants}</div>
-                        <div class="slot shoes-slot">${shoeHtml}</div>
+                        <div class="slot hat-slot">${escHtml(equipped.hat)}</div>
+                        <div class="slot face-slot" id="ride-face">${escHtml(equipped.face)}</div>
+                        <div class="slot acc-slot">${escHtml(equipped.acc)}</div>
+                        <div class="slot shirt-slot">${escHtml(equipped.shirt)}</div>
+                        <div class="slot pants-slot">${escHtml(equipped.pants)}</div>
+                        <div class="slot shoes-slot">${escHtml(shoeHtml)}</div>
                     </div>
                     <div class="cart-magnet">🧲</div>
                 </div>
@@ -655,6 +684,29 @@
             updateShop();
             show('shop-screen');
         }
+
+        /* What the page takes in, puts out and lets you do: the ? button (F1). */
+        if (SDK && SDK.describe) SDK.describe({
+            name: 'Diamond Coaster',
+            does: 'Name yourself, buy emoji clothes, then ride a coaster whose drop gets wilder the more your outfit is worth.',
+            inputs: [
+                { name: 'Character name', from: 'the name box (blank plays as Guest); names are not case-sensitive' },
+                { name: 'Saved players', from: 'this browser\'s storage (' + SAVE_KEY + '): bank and outfit per name', kind: 'storage' },
+            ],
+            outputs: [
+                { name: 'Bank and outfit', to: 'this browser\'s storage, after each purchase and each ride', kind: 'storage' },
+                { name: 'Ride takings', to: 'Earned during the ride, then added to the bank on Ride Over' },
+            ],
+            controls: [
+                { name: 'Enter Shop', how: 'click: log in as the typed name (new names start with $' + DEFAULT_BALANCE + ')' },
+                { name: 'Shop item', how: 'click: buy and wear it (one per slot); already worn costs nothing' },
+                { name: 'Get on the Coaster!', how: 'click: start the ride' },
+                { name: '🏃 (climb)', how: 'click / tap fast: each press pushes the cart up; gravity pulls it back' },
+                { name: '💰 (drop)', how: 'click / tap: each press catches money worth the Lucky Face prize' },
+                { name: 'Back to Shop', how: 'click after the ride' },
+            ],
+            problems: ['storage_full', 'permission_denied', 'bad_json', 'bad_input'],
+        });
     </script>
 </body>
 </html>

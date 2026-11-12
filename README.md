@@ -70,5 +70,5 @@ The principles this file actually follows, and where it shows them:
 None in this repo. Plans live in `Documentation/🛣Roadmap/roadmap.htm` of the APK.audio repo.
 
 <!-- wiki:smoke -->
-**Smoke test** — ❌ FAIL 1/2 since 2026-11-12 00:16 EST — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
+**Smoke test** — ✅ PASS 2/2 since 2026-11-12 00:40 EST — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
 <!-- /wiki:smoke -->

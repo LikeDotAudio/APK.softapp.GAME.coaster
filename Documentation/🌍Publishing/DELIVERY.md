@@ -30,5 +30,14 @@ GAME.coaster is a softapp tile in the APK:OS Launch Pad (Games → Arcade), serv
 - **Pure rules with a node test** — `migrateSave()`, `outfitValue()`, `trackComplexity()` and `ridePayout()` are pure functions in the page's script (the page stays one file); `test/rules.test.js` (`node --test`, 12 cases) runs the inline script in a `vm` with a stub DOM and in-memory `localStorage`. 12/12 pass. This replaces the manual README parse one-liner.
 - **Track laid out from the game area; colours two-tier** — `buildTrack()` and the floating-money pop measure `#game-area` (`gameAreaSize()`, window as fallback) with margins as a share of it; the stylesheet is tier 1 palette → tier 2 roles and every rule uses roles only (asserted by the test). Tier 1 then reads the shared palette: the page links `/FrontEnd/shared/apk-palette.css` (WEB.Frontend-Assets, foundation W09); `--orange`, `--white`, `--ink`, `--grey` read `--pal-orange`/`--pal-white`/`--pal-ink-700`/`--pal-ink-300`, and the buttons read `--accent`/`--accent-hover`/`--on-accent`, each with the old literal as the off-disk fallback. The green field, gold, neon and night sky are the game's art and stay local. Asserted by the test. Live after `up-stack.sh WEB.Frontend-Assets`.
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (report.ts: LogLine + ProblemRecord, System/Problems family) (`6d6afc8`)
+- vendor/apk-softapp: re-vendored — every problem card is reported through the SDK (ROAD-3695 step 2) (`0155454`)
+- vendor: apk-contracts web bundle refreshed from contracts/generated/web (five report codes, ROAD-3695; unit-gate, ROAD-3684) (`83669a3`)
+- re-vendor apk-contracts web bundle: contracts 2.4.0 retires APK.audio/Tests/{suite} (ROAD-3729) (`cd2de14`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — no SDK pin; every manifest says 2.0.0; GitHub release `v2.0.0`.
